@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>GHOST Media</title>
+
+<style>
+:root{
+    --bg:#0e0f12;
+    --surface:#17191f;
+    --surface-2:#20232b;
+    --surface-3:#2a2e38;
+    --text:#f4f5f7;
+    --muted:#9499a5;
+    --line:rgba(255,255,255,.08);
+    --accent:#8b5cf6;
+    --danger:#ff6b6b;
+}
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    -webkit-tap-highlight-color:transparent;
+}
+
+html,body{
+    min-height:100%;
+    background:var(--bg);
+}
+
+body{
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    padding:12px;
+    padding-bottom:28px;
+}
+
+/* ---------------- Header ---------------- */
+
+.topbar{
+    position:sticky;
+    top:0;
+    z-index:100;
+    padding-bottom:14px;
+    background:linear-gradient(to bottom,var(--bg) 82%,transparent);
+}
+
+.header{
+    min-height:60px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 12px;
+
+    background:rgba(23,25,31,.94);
+    border:1px solid var(--line);
+    border-radius:18px;
+    backdrop-filter:blur(16px);
+}
+
+.path{
+    flex:1;
+    min-width:0;
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+    color:var(--muted);
+    font-size:14px;
+}
+
+.path b{
+    color:var(--text);
+}
+
+.actions{
+    display:flex;
+    gap:7px;
+    flex-shrink:0;
+}
+
+.btn,.icon-btn{
+    height:40px;
+    border-radius:12px;
+    border:1px solid var(--line);
+    background:var(--surface-2);
+    color:var(--text);
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+    transition:transform .12s,background .12s;
+}
+
+.btn{
+    padding:0 13px;
+    font-size:13px;
+}
+
+.icon-btn{
+    width:40px;
+    font-size:17px;
+}
+
+.btn:active,.icon-btn:active{
+    transform:scale(.94);
+    background:var(--surface-3);
+}
+
+.danger{
+    color:var(--danger);
+}
+
+/* ---------------- Grid ---------------- */
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
+    gap:10px;
+}
+
+.card{
+    display:block;
+    position:relative;
+    overflow:hidden;
+
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:17px;
+
+    color:var(--text);
+    text-decoration:none;
+    cursor:pointer;
+
+    transition:transform .14s,border-color .14s;
+}
+
+.card:active{
+    transform:scale(.97);
+}
+
+.preview{
+    position:relative;
+    width:100%;
+    aspect-ratio:1;
+    overflow:hidden;
+
+    background:#090a0d;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.preview img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+}
+
+.folder-icon,.file-icon{
+    font-size:54px;
+}
+
+.file-body{
+    padding:9px 10px 11px;
+}
+
+.name{
+    font-size:13px;
+    line-height:1.35;
+    word-break:break-word;
+
+    overflow:hidden;
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+}
+
+.meta{
+    margin-top:4px;
+    color:var(--muted);
+    font-size:11px;
+}
+
+.badge{
+    position:absolute;
+    top:7px;
+    right:7px;
+
+    padding:4px 7px;
+
+    background:rgba(0,0,0,.62);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:9px;
+
+    color:#fff;
+    font-size:11px;
+    backdrop-filter:blur(8px);
+}
+
+.empty{
+    grid-column:1/-1;
+    padding:80px 20px;
+    text-align:center;
+    color:var(--muted);
+}
+
+.empty-icon{
+    font-size:48px;
+    margin-bottom:12px;
+}
+
+/* ---------------- Viewer ---------------- */
+
+.modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:1000;
+
+    background:#050609;
+    touch-action:none;
+}
+
+.modal.active{
+    display:flex;
+    flex-direction:column;
+}
+
+.viewer-head{
+    height:64px;
+    flex-shrink:0;
+
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+
+    padding:8px 14px;
+    border-bottom:1px solid var(--line);
+}
+
+.viewer-title{
+    flex:1;
+    min-width:0;
+    margin:0 14px;
+    text-align:center;
+}
+
+.viewer-name{
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+    font-size:14px;
+}
+
+.viewer-count{
+    margin-top:3px;
+    color:var(--muted);
+    font-size:12px;
+}
+
+.viewer-close,.viewer-nav{
+    width:42px;
+    height:42px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border:1px solid var(--line);
+    border-radius:50%;
+
+    background:var(--surface-2);
+    color:white;
+
+    cursor:pointer;
+    font-size:22px;
+}
+
+.viewer-stage{
+    position:relative;
+    flex:1;
+    min-height:0;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    overflow:hidden;
+}
+
+#mediaContainer{
+    width:100%;
+    height:100%;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+#mediaContainer img,
+#mediaContainer video{
+    max-width:100%;
+    max-height:100%;
+    width:auto;
+    height:auto;
+    object-fit:contain;
+}
+
+.viewer-nav{
+    position:absolute;
+    top:50%;
+    z-index:2;
+
+    background:rgba(32,35,43,.72);
+    transform:translateY(-50%);
+}
+
+.viewer-nav:active{
+    transform:translateY(-50%) scale(.92);
+}
+
+.prev{left:14px;}
+.next{right:14px;}
+
+.viewer-foot{
+    height:48px;
+    flex-shrink:0;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border-top:1px solid var(--line);
+
+    color:var(--muted);
+    font-size:12px;
+}
+
+/* ---------------- Settings ---------------- */
+
+.overlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:1100;
+
+    background:rgba(0,0,0,.58);
+}
+
+.overlay.active{
+    display:block;
+}
+
+.menu{
+    position:fixed;
+    z-index:1101;
+
+    left:50%;
+    bottom:14px;
+
+    width:min(520px,calc(100% - 24px));
+
+    overflow:hidden;
+
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    border-radius:22px;
+
+    transform:translate(-50%,calc(100% + 40px));
+    transition:transform .25s ease;
+}
+
+.menu.active{
+    transform:translate(-50%,0);
+}
+
+.menu-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+
+    padding:18px 18px 12px;
+}
+
+.menu-title{
+    font-size:17px;
+    font-weight:650;
+}
+
+.menu-close{
+    border:0;
+    background:none;
+    color:var(--muted);
+    font-size:26px;
+    cursor:pointer;
+}
+
+.setting{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+
+    gap:14px;
+    padding:14px 18px;
+
+    border-top:1px solid var(--line);
+}
+
+.setting-label{
+    font-size:14px;
+}
+
+.setting small{
+    display:block;
+    margin-top:3px;
+
+    color:var(--muted);
+    font-size:11px;
+}
+
+select{
+    max-width:145px;
+
+    padding:8px;
+
+    background:var(--surface-3);
+    border:1px solid var(--line);
+    border-radius:10px;
+
+    color:var(--text);
+    font-size:13px;
+}
+
+/* Switch */
+
+.switch{
+    position:relative;
+    width:48px;
+    height:28px;
+    flex-shrink:0;
+}
+
+.switch input{
+    display:none;
+}
+
+.slider{
+    position:absolute;
+    inset:0;
+
+    background:#454a56;
+    border-radius:99px;
+    transition:.2s;
+}
+
+.slider:before{
+    content:"";
+
+    position:absolute;
+    top:3px;
+    left:3px;
+
+    width:22px;
+    height:22px;
+
+    background:white;
+    border-radius:50%;
+
+    transition:.2s;
+}
+
+.switch input:checked + .slider{
+    background:var(--accent);
+}
+
+.switch input:checked + .slider:before{
+    transform:translateX(20px);
+}
+
+@media(max-width:600px){
+    body{
+        padding:10px;
+    }
+
+    .grid{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:8px;
+    }
+
+    .header{
+        border-radius:15px;
+    }
+
+    .back-text{
+        display:none;
+    }
+
+    .viewer-nav{
+        display:none;
+    }
+}
+
+@media(min-width:601px){
+    .grid{
+        grid-template-columns:repeat(auto-fill,minmax(185px,1fr));
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+    <div class="header">
+
+        <div class="path">
+            📁 <b>{{ base_name }}</b>
+            {% if current_path %}
+                / {{ current_path }}
+            {% endif %}
+        </div>
+
+        <div class="actions">
+
+            {% if parent_path %}
+            <a class="btn"
+               href="{{ url_for('browse', path=parent_path, sort=request.args.get('sort','name'), order=request.args.get('order','asc')) }}">
+                ↑ <span class="back-text">&nbsp;Наверх</span>
+            </a>
+            {% endif %}
+
+            <button class="icon-btn"
+                    onclick="toggleMenu()"
+                    aria-label="Настройки">
+                ☰
+            </button>
+
+            <a class="icon-btn danger"
+               href="{{ url_for('logout') }}"
+               aria-label="Выйти">
+                ↪
+            </a>
+
+        </div>
+    </div>
+</div>
+
+<div class="grid">
+
+{% for item in items %}
+
+    {% if item.is_dir %}
+
+        <a class="card"
+           href="{{ url_for('browse', path=item.path, sort=request.args.get('sort','name'), order=request.args.get('order','asc')) }}">
+
+            <div class="preview">
+                <span class="folder-icon">📁</span>
+            </div>
+
+            <div class="file-body">
+                <div class="name">{{ item.name }}</div>
+                <div class="meta">Папка</div>
+            </div>
+        </a>
+
+    {% else %}
+
+        <div class="card media"
+             data-path="{{ item.path }}"
+             data-type="{% if item.is_image %}image{% elif item.is_video %}video{% else %}other{% endif %}"
+             data-name="{{ item.name }}">
+
+            <div class="preview">
+
+                {% if item.is_image %}
+
+                    <img src="{{ url_for('thumbnail', path=item.path) }}"
+                         alt="{{ item.name }}"
+                         loading="lazy">
+
+                    <span class="badge">Фото</span>
+
+                {% elif item.is_video %}
+
+                    <!-- Здесь теперь настоящий JPG thumbnail,
+                         сгенерированный сервером через FFmpeg -->
+                    <img src="{{ url_for('thumbnail', path=item.path) }}"
+                         alt="{{ item.name }}"
+                         loading="lazy"
+                         onerror="this.style.display='none'; this.parentElement.querySelector('.video-fallback').style.display='block';">
+
+                    <span class="video-fallback file-icon" style="display:none;">🎬</span>
+
+                    <span class="badge">▶ Видео</span>
+
+                {% else %}
+
+                    <span class="file-icon">📄</span>
+
+                {% endif %}
+
+            </div>
+
+            <div class="file-body">
+                <div class="name">{{ item.name }}</div>
+                <div class="meta">{{ item.size_str }}</div>
+            </div>
+
+        </div>
+
+    {% endif %}
+
+{% else %}
+
+    <div class="empty">
+        <div class="empty-icon">📭</div>
+        Папка пуста
+    </div>
+
+{% endfor %}
+
+</div>
+
+
+<!-- ==================== Viewer ==================== -->
+
+<div class="modal" id="mediaModal">
+
+    <div class="viewer-head">
+
+        <button class="viewer-close"
+                onclick="closeMedia()"
+                aria-label="Закрыть">
+            ×
+        </button>
+
+        <div class="viewer-title">
+            <div class="viewer-name" id="mediaInfo"></div>
+            <div class="viewer-count" id="mediaCounter"></div>
+        </div>
+
+        <div style="width:42px;"></div>
+
+    </div>
+
+    <div class="viewer-stage" id="viewerStage">
+
+        <button class="viewer-nav prev"
+                onclick="navigateMedia(-1)"
+                aria-label="Предыдущий файл">
+            ‹
+        </button>
+
+        <div id="mediaContainer"></div>
+
+        <button class="viewer-nav next"
+                onclick="navigateMedia(1)"
+                aria-label="Следующий файл">
+            ›
+        </button>
+
+    </div>
+
+    <div class="viewer-foot">
+        Свайпайте влево или вправо для просмотра
+    </div>
+
+</div>
+
+
+<!-- ==================== Settings ==================== -->
+
+<div class="overlay"
+     id="burgerOverlay"
+     onclick="toggleMenu()">
+</div>
+
+<div class="menu" id="burgerMenu">
+
+    <div class="menu-head">
+        <div class="menu-title">Настройки просмотра</div>
+
+        <button class="menu-close"
+                onclick="toggleMenu()">
+            ×
+        </button>
+    </div>
+
+    <div class="setting">
+
+        <div>
+            <div class="setting-label">Сортировка</div>
+            <small>Порядок файлов в папке</small>
+        </div>
+
+        <select id="sortType"
+                onchange="applySettings()">
+            <option value="name">По имени</option>
+            <option value="size">По размеру</option>
+            <option value="type">По типу</option>
+        </select>
+
+    </div>
+
+    <div class="setting">
+
+        <div>
+            <div class="setting-label">Порядок</div>
+            <small>Возрастание или убывание</small>
+        </div>
+
+        <select id="sortOrder"
+                onchange="applySettings()">
+            <option value="asc">По возрастанию</option>
+            <option value="desc">По убыванию</option>
+        </select>
+
+    </div>
+
+    <div class="setting">
+
+        <div>
+            <div class="setting-label">Случайный просмотр</div>
+            <small>Создаёт случайный порядок просмотра</small>
+        </div>
+
+        <label class="switch">
+            <input type="checkbox"
+                   id="shuffleMode"
+                   onchange="toggleShuffle()">
+            <span class="slider"></span>
+        </label>
+
+    </div>
+
+</div>
+
+
+<script>
+let mediaItems = [];
+let currentIndex = -1;
+let modalOpen = false;
+
+let shuffleMode = false;
+let shuffledOrder = [];
+
+let touchStart = null;
+
+
+/* ---------------- Список медиа ---------------- */
+
+function collectMediaItems() {
+
+    mediaItems = [...document.querySelectorAll(".card.media")]
+        .filter(item =>
+            item.dataset.type === "image" ||
+            item.dataset.type === "video"
+        )
+        .map(item => ({
+            path: item.dataset.path,
+            type: item.dataset.type,
+            name: item.dataset.name
+        }));
+
+    rebuildShuffleOrder();
+}
+
+
+function rebuildShuffleOrder() {
+
+    shuffledOrder = mediaItems.map((_, index) => index);
+
+    if (!shuffleMode) return;
+
+    for (let i = shuffledOrder.length - 1; i > 0; i--) {
+
+        const randomIndex =
+            Math.floor(Math.random() * (i + 1));
+
+        [shuffledOrder[i], shuffledOrder[randomIndex]] =
+        [shuffledOrder[randomIndex], shuffledOrder[i]];
+    }
+}
+
+
+/* ---------------- URL медиа ---------------- */
+
+function mediaUrl(path) {
+
+    return "{{ url_for('browse', path='') }}" +
+        path
+            .split("/")
+            .map(encodeURIComponent)
+            .join("/");
+}
+
+
+/* ---------------- Открытие ---------------- */
+
+function openMedia(index, addHistory = true) {
+
+    if (!mediaItems.length) return;
+
+    currentIndex =
+        (index + mediaItems.length) % mediaItems.length;
+
+    const item = mediaItems[currentIndex];
+
+    document.getElementById("mediaInfo").textContent =
+        item.name;
+
+    const position = shuffleMode
+        ? shuffledOrder.indexOf(currentIndex) + 1
+        : currentIndex + 1;
+
+    document.getElementById("mediaCounter").textContent =
+        `${position} / ${mediaItems.length}`;
+
+    const url = mediaUrl(item.path);
+
+    const container =
+        document.getElementById("mediaContainer");
+
+    if (item.type === "image") {
+
+        container.innerHTML =
+            `<img src="${url}" alt="">`;
+
+    } else {
+
+        container.innerHTML = `
+            <video
+                controls
+                autoplay
+                playsinline
+                preload="metadata">
+                <source src="${url}">
+                Ваш браузер не поддерживает это видео.
+            </video>
+        `;
+    }
+
+    const modal =
+        document.getElementById("mediaModal");
+
+    const wasClosed = !modalOpen;
+
+    modal.classList.add("active");
+
+    modalOpen = true;
+
+    document.body.style.overflow = "hidden";
+
+    // История добавляется только при первом открытии.
+    // Переключение фото/видео свайпами не ломает кнопку Back.
+    if (addHistory && wasClosed) {
+        history.pushState({ mediaViewer: true }, "");
+    }
+}
+
+
+/* ---------------- Закрытие ---------------- */
+
+function closeMedia(fromHistory = false) {
+
+    if (!modalOpen) return;
+
+    const container =
+        document.getElementById("mediaContainer");
+
+    const video =
+        container.querySelector("video");
+
+    if (video) video.pause();
+
+    container.innerHTML = "";
+
+    document
+        .getElementById("mediaModal")
+        .classList.remove("active");
+
+    modalOpen = false;
+
+    document.body.style.overflow = "";
+
+    // Если пользователь закрыл крестиком,
+    // удаляем только состояние viewer из истории.
+    if (
+        !fromHistory &&
+        history.state &&
+        history.state.mediaViewer
+    ) {
+        history.back();
+    }
+}
+
+
+/* ---------------- Навигация ---------------- */
+
+function navigateMedia(direction) {
+
+    if (!modalOpen || !mediaItems.length) return;
+
+    if (!shuffleMode) {
+
+        const nextIndex =
+            (
+                currentIndex +
+                direction +
+                mediaItems.length
+            ) % mediaItems.length;
+
+        openMedia(nextIndex, false);
+
+        return;
+    }
+
+    let position =
+        shuffledOrder.indexOf(currentIndex);
+
+    position =
+        (
+            position +
+            direction +
+            shuffledOrder.length
+        ) % shuffledOrder.length;
+
+    openMedia(
+        shuffledOrder[position],
+        false
+    );
+}
+
+
+/* ---------------- Shuffle ---------------- */
+
+function toggleShuffle() {
+
+    shuffleMode =
+        document.getElementById("shuffleMode").checked;
+
+    rebuildShuffleOrder();
+}
+
+
+/* ---------------- Settings ---------------- */
+
+function toggleMenu() {
+
+    document
+        .getElementById("burgerMenu")
+        .classList.toggle("active");
+
+    document
+        .getElementById("burgerOverlay")
+        .classList.toggle("active");
+}
+
+
+function applySettings() {
+
+    const url =
+        new URL(window.location.href);
+
+    url.searchParams.set(
+        "sort",
+        document.getElementById("sortType").value
+    );
+
+    url.searchParams.set(
+        "order",
+        document.getElementById("sortOrder").value
+    );
+
+    window.location.href =
+        url.toString();
+}
+
+
+function loadSettings() {
+
+    const params =
+        new URLSearchParams(window.location.search);
+
+    document.getElementById("sortType").value =
+        params.get("sort") || "name";
+
+    document.getElementById("sortOrder").value =
+        params.get("order") || "asc";
+}
+
+
+/* ---------------- Открытие карточки ---------------- */
+
+document.addEventListener("click", event => {
+
+    const card =
+        event.target.closest(".card.media");
+
+    if (!card) return;
+
+    const index =
+        mediaItems.findIndex(
+            item => item.path === card.dataset.path
+        );
+
+    if (index >= 0) {
+        openMedia(index);
+    }
+});
+
+
+/* ---------------- Свайпы ---------------- */
+
+const viewerStage =
+    document.getElementById("viewerStage");
+
+viewerStage.addEventListener(
+    "pointerdown",
+    event => {
+
+        touchStart = {
+            x: event.clientX,
+            y: event.clientY
+        };
+    }
+);
+
+
+viewerStage.addEventListener(
+    "pointerup",
+    event => {
+
+        if (!touchStart) return;
+
+        const diffX =
+            event.clientX - touchStart.x;
+
+        const diffY =
+            event.clientY - touchStart.y;
+
+        touchStart = null;
+
+        if (
+            Math.abs(diffX) >= 55 &&
+            Math.abs(diffX) > Math.abs(diffY) * 1.2
+        ) {
+            navigateMedia(
+                diffX > 0 ? -1 : 1
+            );
+        }
+    }
+);
+
+
+/* ---------------- Системная кнопка Back ---------------- */
+
+window.addEventListener(
+    "popstate",
+    () => {
+
+        if (modalOpen) {
+            closeMedia(true);
+        }
+    }
+);
+
+
+/* ---------------- Клавиатура ---------------- */
+
+document.addEventListener(
+    "keydown",
+    event => {
+
+        if (!modalOpen) return;
+
+        if (event.key === "Escape") {
+            closeMedia();
+        }
+
+        if (event.key === "ArrowLeft") {
+            navigateMedia(-1);
+        }
+
+        if (event.key === "ArrowRight") {
+            navigateMedia(1);
+        }
+    }
+);
+
+
+/* ---------------- Старт ---------------- */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
+
+        loadSettings();
+        collectMediaItems();
+    }
+);
+</script>
+
+</body>
+</html>

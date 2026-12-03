@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+*.portmanager.*.bak
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+*.pem
+*.key
+*.pfx
+*.p12
+config_local.py
+.media_cache/
