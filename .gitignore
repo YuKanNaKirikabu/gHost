@@ -13,3 +13,4 @@ node_modules/
 *.p12
 config_local.py
 .media_cache/
+.venv-portmanager/

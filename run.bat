@@ -11,13 +11,24 @@ if not exist "config_local.py" if not defined GHOST_PASSWORD (
   exit /b 1
 )
 echo [gHost] http://127.0.0.1:%PORT%/
-if exist ".venv\Scripts\python.exe" goto :venv
+if exist ".venv-portmanager\Scripts\python.exe" (
+  ".venv-portmanager\Scripts\python.exe" -c "import flask, flask_login, imageio_ffmpeg" >nul 2>&1
+  if not errorlevel 1 goto :pmvenv
+)
+if exist ".venv\Scripts\python.exe" (
+  ".venv\Scripts\python.exe" -c "import flask, flask_login, imageio_ffmpeg" >nul 2>&1
+  if not errorlevel 1 goto :venv
+)
 where python.exe >nul 2>&1
 if not errorlevel 1 goto :python
 where py.exe >nul 2>&1
 if not errorlevel 1 goto :py
 echo [ERROR] Python 3 not found. 1>&2
 exit /b 1
+
+:pmvenv
+".venv-portmanager\Scripts\python.exe" -u app.py
+exit /b %errorlevel%
 
 :venv
 ".venv\Scripts\python.exe" -u app.py
