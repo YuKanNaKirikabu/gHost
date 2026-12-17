@@ -3,7 +3,7 @@ setlocal EnableExtensions DisableDelayedExpansion
 cd /d "%~dp0" || exit /b 1
 set "PYTHONUNBUFFERED=1"
 set "PYTHONIOENCODING=utf-8"
-set "PORT=5151"
+if not defined PORT set "PORT=5151"
 set "GHOST_PORT=%PORT%"
 set "PORT_MANAGER_MODE=1"
 if not exist "config_local.py" if not defined GHOST_PASSWORD (
